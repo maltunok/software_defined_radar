@@ -1,0 +1,27 @@
+# ADALM-Pluto at 2.4 GHz.  Run:  python -m sdradar run -c configs/pluto.yaml --live
+# FIRST TEST: TX -> 30-40 dB attenuator -> RX with a cable, not antennas.
+# Over the air, stay inside your local licence-exempt limits (e.g. Turkey/BTK: 25 mW e.i.r.p. at 2.4 GHz
+# for radiodetermination); Pluto output + antenna gain can exceed that.
+radar:
+  fc: 2.44e9
+  fs: 20e6
+  bandwidth: 16e6        # 9.4 m range resolution
+  pulse_width: 2e-6
+  pri: 200e-6            # 4000 samples, 1% duty cycle
+  n_pulses: 256          # CPI 51 ms -> 1.2 m/s velocity resolution
+  max_range: 300
+  waveform: lfm
+  window: auto           # hamming for lfm/p4, none for phase codes
+  mti: mean
+  cfar: ca               # ca | go | os  (cell-averaging, greatest-of, ordered-statistic)
+  sidelobe_blanking: true  # drop detections that are range sidelobes of a stronger target
+  pfa: 1.0e-6
+  min_range: 15          # leakage residue lives near 0 m
+  range_offset: 0        # set after calibration (cable / antenna path length)
+
+frontend:
+  type: pluto
+  uri: "ip:192.168.2.1"  # or "usb:1.2.5"; see `iio_info -s`
+  rx_gain_db: 30
+  tx_gain_db: -30        # attenuation, 0 = max power
+  extended_range: false  # true only if your Pluto runs as AD9364 (70 MHz - 6 GHz)

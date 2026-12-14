@@ -1,0 +1,35 @@
+# Simulated 5.8 GHz scene (same as the notebook). Run:  python -m sdradar run -c configs/sim.yaml --live
+radar:
+  fc: 5.8e9
+  fs: 25e6
+  bandwidth: 20e6
+  pulse_width: 2e-6
+  pri: 100e-6
+  n_pulses: 128
+  max_range: 1000
+  waveform: lfm          # lfm | barker13 | frank16 | p4 | cw_pulse | phase_code
+  window: auto           # hamming for lfm/p4, none for phase codes
+  mti: mean
+  cfar: ca               # ca | go | os  (cell-averaging, greatest-of, ordered-statistic)
+  sidelobe_blanking: true  # drop detections that are range sidelobes of a stronger target
+  pfa: 1.0e-7
+
+frontend:
+  type: sim
+  tx_power: 0.1          # W
+  antenna_gain_dbi: 15
+  noise_figure_db: 6
+  isolation_db: 40
+  adc_bits: 12
+  phase_noise_deg: 0.0   # try 1.0: leakage smears across Doppler
+  cpi_interval: 0.2      # s between CPIs (targets move)
+  seed: 0
+  targets:
+    - {name: car,        range: 300, velocity: 20,  rcs: 10}
+    - {name: motorcycle, range: 303, velocity: -12, rcs: 2}
+    - {name: drone,      range: 120, velocity: 8,   rcs: 0.05}
+    - {name: truck,      range: 600, velocity: -25, rcs: 50}
+  clutter:
+    - {range: 90,  rcs: 200}
+    - {range: 210, rcs: 1000}
+    - {range: 450, rcs: 3000}
